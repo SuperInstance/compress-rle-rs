@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! # compress-rle-rs
 //!
 //! A pure-Rust run-length encoding library with multiple RLE variants.
