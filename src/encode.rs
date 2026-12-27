@@ -1,8 +1,8 @@
 //! High-level encode API.
 
 use crate::basic;
-use crate::packbits;
 use crate::bitmap;
+use crate::packbits;
 
 /// Encode using basic RLE (compact byte format).
 pub fn basic_rle(data: &[u8]) -> Vec<u8> {

@@ -1,8 +1,8 @@
 //! High-level decode API.
 
 use crate::basic;
-use crate::packbits;
 use crate::bitmap;
+use crate::packbits;
 
 /// Decode basic RLE (compact byte format).
 ///

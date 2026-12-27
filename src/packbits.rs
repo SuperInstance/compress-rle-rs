@@ -55,7 +55,10 @@ pub fn encode(data: &[u8]) -> Vec<u8> {
                 // Check if a run of 3+ starts here
                 let b = data[literal_end];
                 let mut ahead = 1;
-                while literal_end + ahead < data.len() && data[literal_end + ahead] == b && ahead < 3 {
+                while literal_end + ahead < data.len()
+                    && data[literal_end + ahead] == b
+                    && ahead < 3
+                {
                     ahead += 1;
                 }
                 if ahead >= 3 {

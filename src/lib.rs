@@ -22,10 +22,10 @@
 //! ```
 
 pub mod basic;
-pub mod packbits;
 pub mod bitmap;
-pub mod encode;
 pub mod decode;
+pub mod encode;
+pub mod packbits;
 
 #[cfg(test)]
 mod tests;
