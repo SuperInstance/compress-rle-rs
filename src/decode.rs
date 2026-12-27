@@ -7,15 +7,15 @@ use crate::packbits;
 /// Decode basic RLE (compact byte format).
 ///
 /// Returns `None` if the input is malformed.
-pub fn basic_rle(data: &[u8]) -> Vec<u8> {
-    basic::decode_compact(data).unwrap_or_default()
+pub fn basic_rle(data: &[u8]) -> Option<Vec<u8>> {
+    basic::decode_compact(data)
 }
 
 /// Decode PackBits.
 ///
-/// Returns an empty vec if the input is malformed.
-pub fn packbits(data: &[u8]) -> Vec<u8> {
-    packbits::decode(data).unwrap_or_default()
+/// Returns `None` if the input is malformed.
+pub fn packbits(data: &[u8]) -> Option<Vec<u8>> {
+    packbits::decode(data)
 }
 
 /// Decode a bitmap RLE scanline.

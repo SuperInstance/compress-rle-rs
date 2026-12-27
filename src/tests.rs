@@ -1,6 +1,7 @@
 //! Comprehensive test suite for compress-rle-rs.
 
 #[cfg(test)]
+#[allow(clippy::module_inception)]
 mod tests {
     use crate::{basic, bitmap, decode, encode, packbits};
 
@@ -38,20 +39,20 @@ mod tests {
 
     #[test]
     fn test_basic_decode() {
-        let data = basic::decode(&[(3, b'A'), (2, b'B'), (1, b'C')]);
+        let data = basic::decode(&[(3, b'A'), (2, b'B'), (1, b'C')]).unwrap();
         assert_eq!(data, b"AAABBC");
     }
 
     #[test]
     fn test_basic_decode_empty() {
-        assert_eq!(basic::decode(&[]), Vec::<u8>::new());
+        assert_eq!(basic::decode(&[]).unwrap(), Vec::<u8>::new());
     }
 
     #[test]
     fn test_basic_roundtrip() {
         let data = b"AAAAAABBBCCD";
         let pairs = basic::encode(data);
-        let decoded = basic::decode(&pairs);
+        let decoded = basic::decode(&pairs).unwrap();
         assert_eq!(data.as_slice(), decoded.as_slice());
     }
 
@@ -183,7 +184,7 @@ mod tests {
     #[test]
     fn test_bitmap_encode_scanline() {
         let scanline: Vec<u8> = vec![0, 0, 0, 0, 0, 1, 1, 1, 0, 0];
-        let encoded = bitmap::encode_scanline(&scanline);
+        let encoded = bitmap::encode_scanline(&scanline).unwrap();
         assert_eq!(encoded, vec![5, 3, 2]);
     }
 
@@ -196,7 +197,7 @@ mod tests {
     #[test]
     fn test_bitmap_scanline_roundtrip() {
         let scanline: Vec<u8> = vec![0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1];
-        let encoded = bitmap::encode_scanline(&scanline);
+        let encoded = bitmap::encode_scanline(&scanline).unwrap();
         let decoded = bitmap::decode_scanline(&encoded, scanline.len()).unwrap();
         assert_eq!(scanline, decoded);
     }
@@ -204,7 +205,7 @@ mod tests {
     #[test]
     fn test_bitmap_scanline_all_zeros() {
         let scanline: Vec<u8> = vec![0; 20];
-        let encoded = bitmap::encode_scanline(&scanline);
+        let encoded = bitmap::encode_scanline(&scanline).unwrap();
         let decoded = bitmap::decode_scanline(&encoded, 20).unwrap();
         assert_eq!(scanline, decoded);
     }
@@ -212,14 +213,14 @@ mod tests {
     #[test]
     fn test_bitmap_scanline_all_ones() {
         let scanline: Vec<u8> = vec![1; 15];
-        let encoded = bitmap::encode_scanline(&scanline);
+        let encoded = bitmap::encode_scanline(&scanline).unwrap();
         let decoded = bitmap::decode_scanline(&encoded, 15).unwrap();
         assert_eq!(scanline, decoded);
     }
 
     #[test]
     fn test_bitmap_scanline_empty() {
-        assert_eq!(bitmap::encode_scanline(&[]), Vec::<u8>::new());
+        assert_eq!(bitmap::encode_scanline(&[]).unwrap(), Vec::<u8>::new());
     }
 
     #[test]
@@ -229,7 +230,7 @@ mod tests {
             vec![1, 1, 0, 0, 0, 0],
             vec![0, 0, 0, 0, 0, 0],
         ];
-        let encoded = bitmap::encode_bitmap(&scanlines);
+        let encoded = bitmap::encode_bitmap(&scanlines).unwrap();
         let decoded = bitmap::decode_bitmap(&encoded).unwrap();
         assert_eq!(scanlines, decoded);
     }
@@ -245,7 +246,7 @@ mod tests {
     fn test_encode_decode_basic() {
         let data = b"AAAAAABBBCC";
         let encoded = encode::basic_rle(data);
-        let decoded = decode::basic_rle(&encoded);
+        let decoded = decode::basic_rle(&encoded).unwrap();
         assert_eq!(data.as_slice(), decoded.as_slice());
     }
 
@@ -253,14 +254,14 @@ mod tests {
     fn test_encode_decode_packbits() {
         let data = b"AABBCCDDDDDEEEEE";
         let encoded = encode::packbits(data);
-        let decoded = decode::packbits(&encoded);
+        let decoded = decode::packbits(&encoded).unwrap();
         assert_eq!(data.as_slice(), decoded.as_slice());
     }
 
     #[test]
     fn test_encode_decode_bitmap_scanline() {
         let scanline: Vec<u8> = vec![0, 0, 1, 1, 1, 0];
-        let encoded = encode::bitmap_scanline(&scanline);
+        let encoded = encode::bitmap_scanline(&scanline).unwrap();
         let decoded = decode::bitmap_scanline(&encoded, 6).unwrap();
         assert_eq!(scanline, decoded);
     }
@@ -268,7 +269,7 @@ mod tests {
     #[test]
     fn test_encode_decode_bitmap_full() {
         let scanlines = vec![vec![0, 1, 0, 1], vec![1, 0, 1, 0]];
-        let encoded = encode::bitmap_full(&scanlines);
+        let encoded = encode::bitmap_full(&scanlines).unwrap();
         let decoded = decode::bitmap_full(&encoded).unwrap();
         assert_eq!(scanlines, decoded);
     }

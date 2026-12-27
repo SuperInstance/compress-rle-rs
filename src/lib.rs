@@ -18,7 +18,7 @@
 //! let data = b"AAAAAABBBBCCD";
 //! let encoded = encode::basic_rle(data);
 //! let decoded = decode::basic_rle(&encoded);
-//! assert_eq!(data.as_slice(), decoded.as_slice());
+//! assert_eq!(data.as_slice(), decoded.unwrap().as_slice());
 //! ```
 
 pub mod basic;

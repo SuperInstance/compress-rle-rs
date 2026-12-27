@@ -15,12 +15,17 @@
 /// use compress_rle_rs::bitmap;
 ///
 /// let scanline: Vec<u8> = vec![0,0,0,0,0,1,1,1,0,0];
-/// let encoded = bitmap::encode_scanline(&scanline);
+/// let encoded = bitmap::encode_scanline(&scanline).unwrap();
 /// assert_eq!(encoded, vec![5, 3, 2]);
 /// ```
-pub fn encode_scanline(scanline: &[u8]) -> Vec<u8> {
+///
+/// Returns `None` if a pixel is neither 0 nor 1.
+pub fn encode_scanline(scanline: &[u8]) -> Option<Vec<u8>> {
+    if scanline.iter().any(|&p| p > 1) {
+        return None;
+    }
     if scanline.is_empty() {
-        return Vec::new();
+        return Some(Vec::new());
     }
 
     let mut runs = Vec::new();
@@ -51,7 +56,7 @@ pub fn encode_scanline(scanline: &[u8]) -> Vec<u8> {
     // Flush last run
     flush_run(&mut runs, count);
 
-    runs
+    Some(runs)
 }
 
 /// Flush a run, splitting at 255.
@@ -71,6 +76,10 @@ fn flush_run(runs: &mut Vec<u8>, mut count: usize) {
 /// `width` is the expected scanline width in pixels.
 /// Returns `None` if the encoded data doesn't match the expected width.
 pub fn decode_scanline(runs: &[u8], width: usize) -> Option<Vec<u8>> {
+    // Check the length before building anything.
+    if runs.iter().map(|&c| usize::from(c)).sum::<usize>() != width {
+        return None;
+    }
     let mut out = Vec::with_capacity(width);
     let mut current_val = 0u8;
 
@@ -81,10 +90,6 @@ pub fn decode_scanline(runs: &[u8], width: usize) -> Option<Vec<u8>> {
         current_val = if current_val == 0 { 1 } else { 0 };
     }
 
-    if out.len() != width {
-        return None;
-    }
-
     Some(out)
 }
 
@@ -92,21 +97,24 @@ pub fn decode_scanline(runs: &[u8], width: usize) -> Option<Vec<u8>> {
 ///
 /// Each scanline is encoded independently. The output format:
 /// `[scanline_count_u16, [scanline_len_u16, scanline_bytes], ...]`
-pub fn encode_bitmap(bitmap: &[Vec<u8>]) -> Vec<u8> {
+///
+/// Returns `None` if a pixel is neither 0 nor 1, or if there are more than
+/// 65535 scanlines or encoded bytes in one scanline.
+pub fn encode_bitmap(bitmap: &[Vec<u8>]) -> Option<Vec<u8>> {
     let mut out = Vec::new();
-    let count = bitmap.len() as u16;
+    let count = u16::try_from(bitmap.len()).ok()?;
     out.push((count >> 8) as u8);
     out.push((count & 0xFF) as u8);
 
     for scanline in bitmap {
-        let encoded = encode_scanline(scanline);
-        let len = encoded.len() as u16;
+        let encoded = encode_scanline(scanline)?;
+        let len = u16::try_from(encoded.len()).ok()?;
         out.push((len >> 8) as u8);
         out.push((len & 0xFF) as u8);
         out.extend(encoded);
     }
 
-    out
+    Some(out)
 }
 
 /// Decode a full bitmap.
@@ -145,5 +153,6 @@ pub fn decode_bitmap(data: &[u8]) -> Option<Vec<Vec<u8>>> {
         bitmap.push(scanline);
     }
 
-    Some(bitmap)
+    // Left-over bytes mean the data is not what it says.
+    (pos == data.len()).then_some(bitmap)
 }
