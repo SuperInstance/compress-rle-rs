@@ -44,18 +44,19 @@ pub fn encode(data: &[u8]) -> Vec<RlePair> {
 /// ```
 /// use compress_rle_rs::basic;
 ///
-/// let data = basic::decode(&[(3, b'A'), (2, b'B'), (1, b'C')]);
+/// let data = basic::decode(&[(3, b'A'), (2, b'B'), (1, b'C')]).unwrap();
 /// assert_eq!(data, b"AAABBC");
 /// ```
-pub fn decode(pairs: &[RlePair]) -> Vec<u8> {
-    let total: usize = pairs.iter().map(|(c, _)| *c).sum();
-    let mut out = Vec::with_capacity(total);
+///
+/// Returns `None` if the decoded length cannot be held in memory.
+pub fn decode(pairs: &[RlePair]) -> Option<Vec<u8>> {
+    let total = pairs.iter().try_fold(0usize, |n, p| n.checked_add(p.0))?;
+    let mut out = Vec::new();
+    out.try_reserve_exact(total).ok()?;
     for &(count, byte) in pairs {
-        for _ in 0..count {
-            out.push(byte);
-        }
+        out.resize(out.len() + count, byte);
     }
-    out
+    Some(out)
 }
 
 /// Encode into a compact byte format: `[count_byte, value_byte, ...]`.
@@ -99,8 +100,7 @@ pub fn decode_compact(data: &[u8]) -> Option<Vec<u8>> {
 ///
 /// Returns `(encoded_size, original_size)` in bytes.
 pub fn compression_ratio(data: &[u8]) -> (usize, usize) {
-    let pairs = encode(data);
-    (pairs.len() * 2, data.len())
+    (encode_compact(data).len(), data.len())
 }
 
 /// Count the number of runs in the data.

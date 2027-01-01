@@ -1,6 +1,6 @@
 [package]
 name = "compress-rle-rs"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
 authors = ["SuperInstance"]
 description = "Run-length encoding: basic RLE, PackBits, and modified bitmap RLE with encode/decode in pure Rust."
@@ -9,4 +9,5 @@ repository = "https://github.com/SuperInstance/compress-rle-rs"
 readme = "README.md"
 keywords = ["rle", "run-length", "packbits", "compression", "bitmap"]
 categories = ["algorithms", "compression"]
-license = "MIT OR Apache-2.0"
+license = "MIT"
+exclude = ["AGENT.md", "CLAUDE.md", "memory/", "target/"]
