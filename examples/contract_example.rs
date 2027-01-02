@@ -5,5 +5,8 @@ fn main() {
     let pairs = basic::encode(data);
     assert_eq!(basic::decode(&pairs).unwrap().as_slice(), data.as_slice());
     let packed = packbits::encode(data);
-    assert_eq!(packbits::decode(&packed).unwrap().as_slice(), data.as_slice());
+    assert_eq!(
+        packbits::decode(&packed).unwrap().as_slice(),
+        data.as_slice()
+    );
 }
